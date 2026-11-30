@@ -188,6 +188,9 @@ You need Node.js.
     npm run sweep -- --sweep            # histograms for p from 0.05 to 0.3
     npm run sweep -- --power 0.05       # the power curve for one p (add --full for the slow exact method)
     npx tsx scripts/rng-check.ts        # the three random number generators side by side
+    npm run deploy    # build the page and publish it to GitHub Pages
+
+The page is online at https://oshaer.github.io/clock-or-chance/. It is served from the gh-pages branch. After a change, run `npm run deploy` to update it.
 
 Each press of Run starts the random numbers from a new seed, so every run is a fresh experiment with new luck. The seed is not shown on the page. It is kept with the run, so a clicked well can be grown again exactly, and it is part of the name of the CSV export. In the code and tests every random number comes from a seeded generator, so a given seed always gives the same plates. The simulations run in a background worker so the page stays responsive.
 

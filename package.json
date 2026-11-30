@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "sweep": "tsx scripts/sweep.ts"
+    "sweep": "tsx scripts/sweep.ts",
+    "deploy": "sh scripts/deploy.sh"
   },
   "devDependencies": {
     "@types/node": "^26.6.7",
