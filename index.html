@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Clock or Chance</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <article class="intro" id="intro">
+    <h1>Clock or Chance</h1>
+
+    <p>In the summer of 1988, a Wellesley College student named Katie Dunbar spent her afternoons in a small culture room in the Science Center, looking at human skin cells through a microscope. Katie is a character in a novel, <i>Weaving Wonder</i>. The science she worked on is real.</p>
+
+    <p>Skin cells called fibroblasts will grow in a plastic flask of warm broth. They divide, and divide again, and after about fifty divisions they stop. They stay alive in the flask and never divide again. Leonard Hayflick showed this in 1961, and for almost thirty years no one knew why. One idea was that every cell carries a countdown, like a clock. Another was that each time a cell divides it takes a small chance of stopping for good, like drawing a card from a deck.</p>
+
+    <p>To test the two ideas, the lab put single cells, one to a well, into a plastic plate and let each grow into a colony for two weeks. Then someone sat at a microscope and sorted every well as empty, small, large, or stopped. That record was all the lab had.</p>
+
+    <p>Katie wrote two computer programs. One grew pretend colonies by the clock rule, the other by the chance rule. Then she sorted the pretend colonies into the same four groups, with the same cutoffs, that a person at the microscope used for the real ones. Only then could the two be compared fairly.</p>
+
+    <p>She also found that the comparison needs enough colonies to mean anything. With a hundred, the two rules look alike. With a thousand, they can be told apart.</p>
+
+    <p>This page lets you run her experiment. Watch the plates fill, see the counts build into a chart, and find out how many colonies it takes before the data can tell clock from chance. The lab's tally sheets shown here were made up by the computer, since Katie's lab exists only in the book.</p>
+
+    <p>The real answer came in <a href="https://doi.org/10.1038/345458a0" target="_blank" rel="noopener">a short paper in the journal <i>Nature</i></a>, published on May 31, 1990, the day before Katie's graduation. Each time a cell divides, the tips of its chromosomes, called telomeres, get a little shorter, like a countdown. But they shorten unevenly, so chance has a hand in it too. It turned out to be a little of both.</p>
+
+    <p class="start"><button id="start" class="primary">Run the experiment</button></p>
+  </article>
+
+  <div class="dash" id="dash">
+    <aside class="controls" id="controls">
+      <div class="ctl-group">
+        <div class="run-row">
+          <button id="run" class="primary">Run</button>
+          <button id="play" title="Pause or resume">Pause</button>
+          <button id="step" title="Move one day forward while paused">Step</button>
+          <button id="instant" title="Skip to the end of the run">Finish</button>
+        </div>
+        <label>Speed
+          <select id="speed">
+            <option value="16">Slow</option>
+            <option value="6" selected>Normal</option>
+            <option value="1.5">Fast</option>
+          </select>
+        </label>
+        <p class="help">Run grows new plates with the settings below. Each run uses new random numbers, so no two runs come out the same. Step moves one day forward while paused. Finish skips to the end.</p>
+        <p class="changed" id="changed" hidden>Settings changed. Press Run to grow new plates.</p>
+      </div>
+
+      <details open class="ctl-group"><summary>Plates</summary>
+        <p class="help">How many wells each rule grows. A plate holds 96 wells, with one cell in each. More wells take longer, but they make the difference between the rules easier to see.</p>
+        <label>Wells per model <input id="wells" type="number" min="1" max="2000" step="1" value="288" /></label>
+      </details>
+
+      <details open class="ctl-group"><summary>Clock model</summary>
+        <p class="help">Under the clock rule, each plated cell starts with a set number of divisions. Every division uses one up, and both daughters get what is left. At zero, the cell stops. The mean is the typical starting number. The spread says how much it varies from one plated cell to the next.</p>
+        <label>Divisions left, mean <input id="R0" type="number" min="0" max="40" step="1" value="12" /></label>
+        <label>Divisions left, spread (sd) <input id="Rsd" type="number" min="0" max="10" step="0.1" value="1" /></label>
+      </details>
+
+      <details open class="ctl-group"><summary>Chance model</summary>
+        <p class="help">Under the chance rule, every new cell has a chance p of being one that will never divide. Nothing is counted. A cell that escapes divides, and each daughter takes the same chance. The plated cell was itself born in a division, so it may already have stopped. A ceiling, if you set one, adds a count on top: no cell divides more than that many times after plating.</p>
+        <label>Chance a new cell stops, p <input id="p" type="number" min="0" max="1" step="0.01" value="0.05" /></label>
+        <label class="check"><input id="founder" type="checkbox" checked /> Founder cell may already have stopped</label>
+        <label>Ceiling on divisions (blank for none) <input id="ceiling" type="number" min="1" max="60" step="1" value="" /></label>
+      </details>
+
+      <details class="ctl-group"><summary>Growth</summary>
+        <p class="help">These apply to both rules. Days before scoring is how long the colonies grow. The cell cycle is the time a cell takes to divide. Each cell gets its own time, near the mean. Some cells never stick to the plastic, and their wells stay empty.</p>
+        <label>Days before scoring <input id="days" type="number" min="1" max="40" step="1" value="14" /></label>
+        <label>Cell cycle, mean hours <input id="cycMean" type="number" min="6" max="96" step="1" value="24" /></label>
+        <label>Cell cycle, sd hours <input id="cycSd" type="number" min="0" max="24" step="0.5" value="4" /></label>
+        <label>Share of cells that attach <input id="pe" type="number" min="0.05" max="1" step="0.05" value="0.8" /></label>
+      </details>
+
+      <details open class="ctl-group"><summary>Scoring</summary>
+        <p class="help">How the person at the microscope sorts each well. Below the SMALL cutoff a colony is SMALL. Above the LARGE cutoff nobody counts, and it is LARGE. The lab used 8 and 1,000. Scoring mistakes let a well be written down, now and then, as the word next to the right one.</p>
+        <label>SMALL: fewer than <input id="nSmall" type="number" min="2" max="100" step="1" value="8" /> cells</label>
+        <label>LARGE: more than <input id="largeCap" type="number" min="16" max="5000" step="1" value="1000" /> cells</label>
+        <label class="check"><input id="noiseOn" type="checkbox" /> Scoring mistakes</label>
+        <label>Chance of a mistake per well <input id="noise" type="number" min="0" max="0.5" step="0.01" value="0.03" /></label>
+      </details>
+
+      <details open class="ctl-group"><summary>1988</summary>
+        <p class="help">The 1988 look dresses the page as a lab PC screen from that year. It also shows what Katie's programs printed, on an amber screen and on paper. Turn it off for a modern look. Random numbers picks the formula the computer uses for every chance event, such as how long a cell takes to divide. The 16-bit formula is short and starts repeating itself after a few hundred wells.</p>
+        <label class="check"><input id="mode1988" type="checkbox" checked /> 1988 look</label>
+        <label>Random numbers
+          <select id="rng">
+            <option value="mulberry32" selected>Modern (mulberry32)</option>
+            <option value="lcg32">32-bit LCG, Borland style</option>
+            <option value="lcg16">16-bit LCG</option>
+          </select>
+        </label>
+        <p class="small muted" id="rngInfo"></p>
+      </details>
+
+      <details open class="ctl-group"><summary>The ledger</summary>
+        <p class="help">The ledger is the lab's record of how each real well was scored. It is the data the two rules are tested against. The ledger on this page was made up by the computer, using the chance rule. You can also enter your own counts.</p>
+        <label>Compare with
+          <select id="tally">
+            <option value="1">The ledger, 1 plate (96 wells)</option>
+            <option value="5">The ledger, 5 plates (480 wells)</option>
+            <option value="10" selected>The ledger, 10 plates (960 wells)</option>
+            <option value="upload">My own counts</option>
+          </select>
+        </label>
+        <div id="uploadBox" hidden>
+          <textarea id="csvText" rows="8" spellcheck="false" placeholder="bin,count&#10;EMPTY,19&#10;STOPPED,4&#10;..."></textarea>
+          <div class="pair"><input id="csvFile" type="file" accept=".csv,text/csv,text/plain" /></div>
+          <button id="csvUse">Use these counts</button>
+          <p class="small"><a href="#" id="csvTemplate">Download a template</a> filled with Katie's ten plates. Rows D0 to D9 and DLARGE, the doublings record, are optional. Without them only the chi-square test runs.</p>
+          <p class="small error" id="csvError"></p>
+        </div>
+      </details>
+    </aside>
+
+    <main class="content">
+      <section>
+        <h2>The plates</h2>
+        <p class="help">Each picture is one plastic plate with 96 small wells, seen from above. One cell was placed in each well. The left plate grows by the clock rule and the right plate by the chance rule, with the same settings. The line below counts the days. On the last day every well is scored and the next plate starts. Finished plates collect as small pictures under each plate.</p>
+        <p class="status" id="status">Press Run to plate the cells.</p>
+        <div class="plates">
+          <figure class="plate-fig">
+            <figcaption><span class="swatch clock"></span>Clock</figcaption>
+            <canvas id="plateClock" class="plate"></canvas>
+            <div class="thumbs" id="thumbsClock"></div>
+          </figure>
+          <figure class="plate-fig">
+            <figcaption><span class="swatch lottery"></span>Chance</figcaption>
+            <canvas id="plateLottery" class="plate"></canvas>
+            <div class="thumbs" id="thumbsLottery"></div>
+          </figure>
+        </div>
+        <div class="plate-legend" id="plateLegend"></div>
+        <p class="caption">Each circle is a well with one plated cell. The dot inside grows as the colony grows, and its shade changes with size. When the assay ends, each well is scored: gray means every cell has stopped, and the shades mean small, medium (still growing), and too many to count. Click a well to look at it.</p>
+        <p class="tools"><button data-png="plateClock">Save clock plate as PNG</button> <button data-png="plateLottery">Save chance plate as PNG</button></p>
+        <p class="warn" id="rngWarn" hidden></p>
+      </section>
+
+      <section class="era" id="logSection" hidden>
+        <h2>The program's output</h2>
+        <p class="help">Katie's programs printed one line for each pretend colony. RUN is the run number. CLONE is the well number. DOUBLINGS is how many times the colony doubled in size. The last word is how the well was scored.</p>
+        <pre id="log" class="terminal" aria-live="off"></pre>
+        <p class="caption">What Katie's two programs printed as each plate was scored: one line per clone, with the doublings it reached and the bin it was sorted into. A clone too large to count prints its doublings with a &gt; sign.</p>
+      </section>
+
+      <section class="scope-section" id="scopeSection">
+        <div class="scope-wrap">
+          <canvas id="scope" class="scope"></canvas>
+          <div class="scope-info">
+            <h3 id="scopeTitle">Under the microscope</h3>
+            <p class="help">One well, magnified. The page grows the colony again from the same random numbers, so this is the colony that was scored. It grows along with the plate. Use it to see what the words mean: in a STOPPED well every cell has gone flat, and a LARGE one is crowded with cells that are still dividing.</p>
+            <p id="scopeText" class="small">Click any well on a plate.</p>
+            <p class="small muted">Spindle shapes are dividing cells. Round cells are about to split. Flat, wide cells with a dark center have stopped for good. Up to 600 cells are drawn.</p>
+            <p class="tools"><button data-png="scope">Save as PNG</button></p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>The tallies</h2>
+        <p class="help">Every scored well adds one to a count. The first chart shows those counts as shares of all wells, one group of bars for each word. The blue and orange bars are what the two rules produced on the plates above. The gray bars are the ledger, the data the rules are tested against. At the default settings most wells are LARGE under both rules, so the place to look is STOPPED.</p>
+        <div class="legend" id="tallyLegend"></div>
+        <div id="chartBins" class="chart"></div>
+        <p class="caption">Share of wells in each bin. The clock and chance bars come from the plates above and fill in as each plate is scored. The gray bars are the ledger.</p>
+        <p class="tools"><button data-svg="chartBins">Save as PNG</button></p>
+        <p class="help">The second chart sorts the same wells more finely, by how many times each colony doubled. A colony that never divided has 0 doublings. This record holds more detail than the five words, and one of the tests below uses it.</p>
+        <div id="chartDoublings" class="chart"></div>
+        <p class="caption">The finer record: doublings reached by each colony, counted from its size. A colony of 2 or 3 cells has 1 doubling, 4 to 7 cells has 2, and so on. The last bin holds the colonies too large to count, whatever their true size.</p>
+        <p class="tools"><button data-svg="chartDoublings">Save as PNG</button> <button id="csvExport">Download the scored wells as CSV</button></p>
+        <div class="era" id="printSection" hidden>
+          <h3 class="print-title">The printout</h3>
+          <canvas id="printout" class="printout"></canvas>
+          <p class="caption">The same tallies as a 1988 dot-matrix printer would have shown them. Each # is 2.5% of wells. A dot means more than zero but less than one #. In the doublings table each column is scaled to its own tallest bar.</p>
+          <p class="tools"><button data-png="printout">Save printout as PNG</button></p>
+        </div>
+      </section>
+
+      <section>
+        <h2>Comparing fairly</h2>
+        <p class="help">Does the ledger look more like the clock or chance? Each rule first predicts what share of wells should get each word, from 20,000 pretend wells scored the way the lab scored real ones. Real counts never match a prediction exactly, even when the rule is right, just as 100 coin flips rarely give exactly 50 heads. So each test asks whether the gap is bigger than luck would explain.</p>
+        <p class="help">The answer is a p-value: if this rule were true, how often would luck alone give a gap this big? Below 0.05, or 1 time in 20, the rule is rejected. Not rejected does not mean proven. It means these data cannot rule it out. The chi-square test looks only at the five words. The KS test looks at the doublings, which can show differences the words blur together. In the table, read the p columns. The other numbers are working values for the tests.</p>
+        <p class="warn" id="cutoffWarn" hidden></p>
+        <div id="compare"><p class="small muted">Waiting for the model predictions.</p></div>
+        <p class="caption">Each model's expected shares come from 20,000 simulated wells, scored with the cutoffs set on the left. A model is rejected when its p-value is below 0.05. The chi-square test uses the five bins, merging bins that expect fewer than 5 wells. The KS test uses the doublings record.</p>
+      </section>
+
+      <section>
+        <h2>How many wells it takes</h2>
+        <p class="help">The two rules differ mainly in how often a well ends up STOPPED: about 0.4% of wells under the clock and about 4% under chance. A small difference like that needs a lot of wells to show, the way it takes thousands of flips to catch a coin that lands heads 52% of the time.</p>
+        <p class="help">To find out how many, the page pretends the chance rule is true. For each plate size it grows a plate of chance wells, tests it against the clock, and repeats this 200 times. Each point is the share of those tries that rejected the clock. Near the dashed 5% line, the plate is too small to tell the rules apart. Near 100%, it almost always gets it right. The chi-square line jumps somewhere between 1,000 and 2,000 wells, depending on the run. Below that point the test has to merge STOPPED with another word, and the difference hides inside the merged group.</p>
+        <p class="small">
+          <button id="powerRun">Run again with current settings</button>
+          Repeats per plate size <input id="powerM" type="number" min="20" max="1000" step="10" value="200" class="narrow" />
+          <span id="powerStatus" class="muted"></span>
+        </p>
+        <div class="legend" id="powerLegend"></div>
+        <div id="chartPower" class="chart"></div>
+        <p class="caption">Plates are grown under the chance rule and tested against the clock. Each point is the share of repeats in which the clock was rejected. The dashed line is 5%, which chance alone gives.</p>
+        <p class="tools"><button data-svg="chartPower">Save as PNG</button></p>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
